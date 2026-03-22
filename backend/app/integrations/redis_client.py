@@ -1,0 +1,19 @@
+"""Redis connection for caching, alert queues, and rate limiting."""
+
+from functools import lru_cache
+
+import redis.asyncio as redis
+
+from app.core.config import get_settings
+
+
+@lru_cache
+def get_redis_pool() -> redis.ConnectionPool:
+    settings = get_settings()
+    return redis.ConnectionPool.from_url(settings.redis_url, decode_responses=True)
+
+
+async def get_redis() -> redis.Redis:
+    """Dependency for route injection."""
+    pool = get_redis_pool()
+    return redis.Redis(connection_pool=pool)
